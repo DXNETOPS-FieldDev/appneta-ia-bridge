@@ -227,7 +227,8 @@ you no longer need it. The Spectrum rollback levels are in
 
 ## Support
 
-Contact your Broadcom representative for help with `appneta-ia-bridge`. For AppNeta connector
+Found a bug, or have a question or a request? [Open an issue](https://github.com/DXNETOPS-FieldDev/appneta-ia-bridge/issues). Do not post API keys, tokens or
+certificates in an issue. You can also contact your Broadcom representative for help with `appneta-ia-bridge`. For AppNeta connector
 configuration, see AppNeta's documentation or support channel.
 
 ## License

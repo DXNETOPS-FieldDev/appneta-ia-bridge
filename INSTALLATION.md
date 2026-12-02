@@ -537,6 +537,10 @@ In AppNeta, create an alarm connector of type **Webhook** (see [Alarms —
 Connectors](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta/GA/alarms-set-up/alarms-connectors.html)
 in the AppNeta documentation):
 
+Prefer not to build the connector by hand? The [Connector Generator](https://github.com/DXNETOPS-FieldDev/generate-connector-gui) (a browser GUI that runs as a
+Docker container) and its [command-line version](https://github.com/DXNETOPS-FieldDev/generate-connector-cli) produce connector JSON like the examples below,
+including include/exclude filters.
+
 Both forms below need the authentication token from step 3. On the Docker host (the machine where you
 created the token file), display it:
 

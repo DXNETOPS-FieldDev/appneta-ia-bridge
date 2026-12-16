@@ -38,6 +38,12 @@ def _spool_read(default, read, *args):
         return default
 
 
+class BridgeHTTPServer(ThreadingHTTPServer):
+    # The stdlib listen backlog is 5. On Linux a burst of simultaneous connections (nginx fanning in several
+    # senders) then gets ConnectionResetError instead of queueing; the kernel caps this at net.core.somaxconn.
+    request_queue_size = 128
+
+
 def make_handler(config, trap_sender, store=None, stats=None, locks=None, spool=None, health=None):
     unsendable = RateLimitedEvent("dropped_unsendable")
     if store is not None and locks is None:
@@ -494,10 +500,10 @@ def run_server(config, trap_sender) -> Optional[str]:
             spool=None if spooling is None else spooling.spool,
             health=None if spooling is None else spooling.health,
         )
-        server = ThreadingHTTPServer((config.listen_host, config.listen_port), handler)
+        server = BridgeHTTPServer((config.listen_host, config.listen_port), handler)
         restore_sigterm = _install_sigterm(server)
         logger.info("appneta-ia-bridge listening on port %s", config.listen_port)
-        if config.listen_host != "0.0.0.0":  # noqa: S104 - comparison only, not a bind
+        if config.listen_host != "0.0.0.0":  # noqa: S104  comparison only, not a bind  # nosec B104
             logger.info("bound to %s only", config.listen_host)
         stats.start()
         if spooling is not None:

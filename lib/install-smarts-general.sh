@@ -46,7 +46,7 @@ if ! "$DMCTL" -s INCHARGE-OI ping >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! "$SM_SERVICE" show 2>/dev/null | grep -q '^RUNNING ic-trapd-receiver$'; then
+if ! grep -q '^RUNNING ic-trapd-receiver$' <<<"$("$SM_SERVICE" show 2>/dev/null)"; then
     echo "ERROR: ic-trapd-receiver is not in a clean RUNNING state ('sm_service show')." >&2
     echo "The restart step below (stop then start) requires a known starting state --" >&2
     echo "sm_service errors on 'stop' if the service is already stopped or stopping." >&2
@@ -73,15 +73,15 @@ fi
 echo "Restarting ic-trapd-receiver to reload trap_mgr.conf"
 "$SM_SERVICE" stop ic-trapd-receiver
 for _ in $(seq 1 30); do
-    "$SM_SERVICE" show 2>/dev/null | grep -q '^NOT RUNNING ic-trapd-receiver$' && break
+    grep -q '^NOT RUNNING ic-trapd-receiver$' <<<"$("$SM_SERVICE" show 2>/dev/null)" && break
     sleep 1
 done
 "$SM_SERVICE" start ic-trapd-receiver
 for _ in $(seq 1 30); do
-    "$SM_SERVICE" show 2>/dev/null | grep -q '^RUNNING ic-trapd-receiver$' && break
+    grep -q '^RUNNING ic-trapd-receiver$' <<<"$("$SM_SERVICE" show 2>/dev/null)" && break
     sleep 1
 done
-if ! "$SM_SERVICE" show 2>/dev/null | grep -q '^RUNNING ic-trapd-receiver$'; then
+if ! grep -q '^RUNNING ic-trapd-receiver$' <<<"$("$SM_SERVICE" show 2>/dev/null)"; then
     echo "ERROR: ic-trapd-receiver did not come back RUNNING after restart." >&2
     exit 1
 fi

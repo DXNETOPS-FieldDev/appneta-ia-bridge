@@ -5,10 +5,10 @@
 other SNMP trap receiver. Alarms raised in AppNeta appear in your operations console and clear
 there when AppNeta clears them.
 
-It is a small Python service with no third-party dependencies, packaged with an nginx TLS front end
+It is a small Python service that uses only the standard library plus the operating system's `cryptography` package, packaged with an nginx TLS front end
 in a single Docker image. Companion install bundles configure the Spectrum and Smarts side.
 
-**Version:** 0.4.0
+**Version:** 0.6.0
 
 ## Documentation
 
@@ -172,11 +172,8 @@ Python in `alarm_bridge/`.
 | Input validation | The payload must be a JSON object; severity, state, `orgId` and `ruleId` are validated; invalid input returns `400` and never reaches the trap sender. With spooling on (the default) an alarm for a down destination is stored and answered `200`, and `503` is returned only when the spool cannot store it; with spooling off (`DEDUP_STATE_DIR` empty) a failure of every send returns `502`. | `alarm_bridge/mapping.py` |
 | Secrets | `AUTH_TOKEN_FILE` / `AUTH_PASSWORD_FILE` keep secrets out of `docker inspect` and shell history. The bridge does not log credentials. | `docker/entrypoint.sh`, `alarm_bridge/config.py` |
 | Privileges | The whole container runs as the unprivileged uid 10001 (never root); nginx listens on `:8443`, published as 443. `/app` is root-owned and read-only to it. Mounted secrets are group-readable (`root:10001`, `640`). | `Dockerfile`, `docker/entrypoint.sh` |
-| Outbound traffic | Only SNMP v2c traps over UDP to the configured destinations. The bridge makes no other outbound connections and has no third-party dependencies. | `alarm_bridge/snmp_trap.py` |
+| Outbound traffic | Only SNMP v2c traps over UDP to the configured destinations. The bridge makes no other outbound connections and installs no Python packages from the internet (`cryptography` comes from the base image's own OS packages). | `alarm_bridge/snmp_trap.py` |
 | Install scripts | The Spectrum and Smarts installers append marked blocks to existing configuration files, record a checksum, and refuse to uninstall if the files were edited since. | `lib/`, `intelligent_alarms.sh` |
-
-Tests that exercise these behaviors are in `tests/`; run them with
-`python3 -m unittest discover -s tests`.
 
 ## Operate and maintain
 

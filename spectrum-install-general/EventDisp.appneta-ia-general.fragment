@@ -1,11 +1,13 @@
 # General mode: a fixed severity per trap OID. CRITICAL/MAJOR create real alarms;
-# MINOR/WARNING are bare (logged event only, no EventDisp action at all).
+# MINOR/WARNING are event-only: `E 20` and no A/C action. A bare code (no `E 20`) is not
+# logged at all -- lab-tested: bare MINOR traps produced no event, only Spectrum's own
+# 0x3dc0000 "Error processing event" line.
 
 0x6732174 E 20 A 3,0x6732174,301
 0x6732175 E 20 C 0x6732174,301
 0x6732176 E 20 A 2,0x6732176,301
 0x6732177 E 20 C 0x6732176,301
-0x6732178
-0x6732179
-0x673217a
-0x673217b
+0x6732178 E 20
+0x6732179 E 20
+0x673217a E 20
+0x673217b E 20

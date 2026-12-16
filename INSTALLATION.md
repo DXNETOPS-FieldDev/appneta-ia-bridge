@@ -33,6 +33,9 @@ and the installer you run in step 5.
 Not sure whether your Spectrum has the VNA integration? Look for `NetworkPath` or `WebPath` models
 that carry an `AppNetaPathIdentifier` attribute (`0x673009f`), or ask your Spectrum administrator.
 
+DX NetOps 26.4.x and later do not support the VNA integration. If your Spectrum is 26.4.x or later,
+choose `general`, and do not use `vna`.
+
 ## 1. Get the code and build the image
 
 **Run on: the Docker host.**
@@ -45,19 +48,19 @@ directory.
 ```bash
 git clone https://github.com/DXNETOPS-FieldDev/appneta-ia-bridge.git appneta-ia-bridge
 cd appneta-ia-bridge
-git checkout v0.4.0
+git checkout v0.6.0
 ```
 
 **Option B: download on your workstation and copy it over.** Use this if the Docker host cannot
 reach the repository, or only your workstation can (for example, access needs a VPN that the host
 is not on). `git` is not needed on the host.
 
-1. On your workstation, open the repository in a browser, switch to the tag `v0.4.0`, and
+1. On your workstation, open the repository in a browser, switch to the tag `v0.6.0`, and
    download the source as a `.zip` archive (Code, then Download ZIP). Note the file name.
 2. Copy the archive to the Docker host (replace the file name, user and host):
 
    ```bash
-   scp appneta-ia-bridge-0.4.0.zip admin@ia-bridge.example.com:
+   scp appneta-ia-bridge-0.6.0.zip admin@ia-bridge.example.com:
    ```
 
 3. On the Docker host, unpack it into `appneta-ia-bridge`. The archive contains one top-level
@@ -65,7 +68,7 @@ is not on). `git` is not needed on the host.
    place (install `unzip` first if the host lacks it):
 
    ```bash
-   unzip -q appneta-ia-bridge-0.4.0.zip -d unpacked
+   unzip -q appneta-ia-bridge-0.6.0.zip -d unpacked
    mv unpacked/* appneta-ia-bridge
    rmdir unpacked
    cd appneta-ia-bridge
@@ -78,6 +81,25 @@ docker build -t appneta-ia-bridge .
 ```
 
 To review the code first, start with the [security summary in `README.md`](README.md#security-summary).
+
+**No registry access on the Docker host? Load the prebuilt image instead of building.** The build above
+pulls the Red Hat UBI base image and its packages from Red Hat's public servers. If the Docker host
+cannot reach them, use the offline bundle attached to the
+[v0.6.0 release](https://github.com/DXNETOPS-FieldDev/appneta-ia-bridge.git/releases/tag/v0.6.0) instead. Download these three files on a
+workstation: `appneta-ia-bridge-0.6.0-image-amd64.tar.gz`, `SHA256SUMS` and
+`appneta-ia-bridge-0.6.0-sbom.cdx.json` (the software bill of materials, for your records). Put all three in one
+directory, copy the image and `SHA256SUMS` to the Docker host, and check and load the image there (the
+check must run on the file that will be loaded):
+
+```bash
+scp appneta-ia-bridge-0.6.0-image-amd64.tar.gz SHA256SUMS admin@ia-bridge.example.com:
+sha256sum -c --ignore-missing SHA256SUMS    # on the Docker host: must say OK
+gunzip -c appneta-ia-bridge-0.6.0-image-amd64.tar.gz | docker load
+```
+
+`docker load` prints the image names `appneta-ia-bridge:0.6.0` and `appneta-ia-bridge:latest`. The rest of
+this guide works unchanged. The bundle is for `amd64` hosts only; on any other architecture, build the image.
+You still need the source archive from above for the Spectrum files used later in this guide; only the `docker build` step is replaced.
 
 ## 2. Install the TLS certificate
 

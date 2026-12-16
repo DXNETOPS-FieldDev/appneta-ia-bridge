@@ -53,7 +53,7 @@ if [ -x "$SM_SERVICE" ]; then
     echo "Restarting ic-trapd-receiver to drop the removed block"
     "$SM_SERVICE" stop ic-trapd-receiver
     for _ in $(seq 1 30); do
-        "$SM_SERVICE" show 2>/dev/null | grep -q '^NOT RUNNING ic-trapd-receiver$' && break
+        grep -q '^NOT RUNNING ic-trapd-receiver$' <<<"$("$SM_SERVICE" show 2>/dev/null)" && break
         sleep 1
     done
     "$SM_SERVICE" start ic-trapd-receiver

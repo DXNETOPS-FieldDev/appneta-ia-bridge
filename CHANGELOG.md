@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.6.0
+
+Connection queueing and a rebuilt base image.
+
+Installer: running `intelligent_alarms.sh` for Spectrum again when everything is already installed now says "Nothing changed", skips the MIB compile and no longer tells you to restart SpectroSERVER. Files that differ are still updated, and an install that did not finish is finished.
+
+Offline install: each release now has a prebuilt image (`amd64`) with a checksum file and the software bill of materials attached to its release page, for Docker hosts that cannot reach Red Hat's registry to run `docker build`. Load it with `docker load`; see step 1 of `INSTALLATION.md`.
+
+Spectrum `general` mode: Minor and Warning alarms now appear in the event log. Their four `EventDisp` entries were declared with no action, and Spectrum does not log a code declared that way, so most Minor and Warning traps left only Spectrum's own "Error processing event" line and no event. The entries are now `E 20` (event only, no alarm). Critical and Major alarms are unchanged. To pick this up on an installed system, uninstall the Spectrum files and install them again, then restart SpectroSERVER. Do not edit the `EventDisp` lines by hand: the uninstall checks the installed block against a checksum and refuses a block that was edited. The "Error processing event" line itself is Spectrum's own wrapper around every event on this model and is harmless.
+
+Listener: the bridge now accepts up to 128 queued connections (the Python standard library default is 5), so a burst of
+simultaneous webhook connections waits in the queue instead of being reset on Linux. No setting changes.
+
+The image now runs Python 3.12 (the UBI 9 Python 3.11 packages are end-of-life and carried unfixed findings); nothing to change on your side.
+
+The base image is rebuilt on a newer pinned digest (`ubi9/ubi-minimal@sha256:cdad2bb34938366adda32bf0577b401825b78c0f07bcf2bbd3242b684320a5eb`). The image scan reports
+no fixable HIGH or CRITICAL findings. The few findings Red Hat has not yet fixed were each reviewed and do not apply to the bridge.
+
 ## v0.4.0
 
 Alarm spool, per-destination delivery and destination health, a Prometheus `/metrics` endpoint, exact duplicate locking, a rebuilt base image, and reorganized documentation. Read the spool entry's behavior change (the state volume) before upgrading.

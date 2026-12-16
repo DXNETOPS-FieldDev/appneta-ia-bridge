@@ -33,6 +33,7 @@ for dir in "$PCAUSE_DIR" "$EVFORMAT_DIR"; do
     fi
 done
 
+remember_prior_state "$MARKER"
 echo "Installing probable-cause files (alarm title text)"
 for f in "$SCRIPT_DIR"/Prob*_en_US; do
     install_file "$f" "$PCAUSE_DIR/$(basename "$f")" 640
@@ -50,6 +51,11 @@ state=incomplete
 EOF
 chmod 640 "$MARKER"
 
+if nothing_changed; then
+    finish_state_marker "$MARKER" || exit 1
+    echo "Nothing changed: the OneClick-host files (${MODE}) are already installed and up to date; MIB compile skipped."
+    exit 0
+fi
 compile_mibs "$SCRIPT_DIR/../mibs" || exit 1
 finish_state_marker "$MARKER" || exit 1
 

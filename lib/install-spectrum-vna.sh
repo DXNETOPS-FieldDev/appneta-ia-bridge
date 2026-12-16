@@ -42,6 +42,7 @@ for f in "${SOURCE_FILES[@]}"; do
     fi
 done
 
+remember_prior_state "$VENDOR_DIR/.intelligent-alarms-state"
 install_fragment "$SCRIPT_DIR/AlertMap.appneta-ia.fragment" "$VENDOR_DIR/AlertMap" "AlertMap"
 install_fragment "$SCRIPT_DIR/EventDisp.appneta-ia.fragment" "$VENDOR_DIR/EventDisp" "EventDisp"
 
@@ -76,6 +77,11 @@ echo "Installing severity map to $SEVERITYMAP_DIR"
 mkdir -p "$SEVERITYMAP_DIR"
 install_file "$SCRIPT_DIR/SeverityMaps.IntelligentAlarmSeverity" "$SEVERITYMAP_DIR/IntelligentAlarmSeverity"
 
+if nothing_changed; then
+    finish_state_marker "$VENDOR_DIR/.intelligent-alarms-state" || exit 1
+    echo "Nothing changed: the VNA-mode files are already installed and up to date; MIB compile skipped, no restart needed."
+    exit 0
+fi
 compile_mibs "$SCRIPT_DIR/../mibs" || exit 1
 finish_state_marker "$VENDOR_DIR/.intelligent-alarms-state" || exit 1
 

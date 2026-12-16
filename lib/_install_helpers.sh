@@ -43,6 +43,7 @@ install_fragment() {
 
     echo "Appending $label to $target"
     cat "$fragment" >> "$target"
+    INSTALL_CHANGES=$((INSTALL_CHANGES + 1))
 }
 
 # Copies $src to $dest, but only if it's needed:
@@ -61,7 +62,23 @@ install_file() {
         echo "$name exists but differs -- updating"
     fi
     cp "$src" "$dest"
+    INSTALL_CHANGES=$((INSTALL_CHANGES + 1))
     if [ -n "$mode" ]; then
         chmod "$mode" "$dest"
     fi
+}
+
+# A re-run that changes nothing should say so, skip the MIB compile and not ask for a restart.
+# install_fragment/install_file count what they actually write in INSTALL_CHANGES; a script calls
+# remember_prior_state before it rewrites its state marker (the rewrite sets state=incomplete) and
+# nothing_changed after the installs. A prior run that did not finish is never "nothing changed".
+INSTALL_CHANGES=0
+PRIOR_COMPLETE=0
+
+remember_prior_state() {
+    if grep -qx 'state=complete' "$1" 2>/dev/null; then PRIOR_COMPLETE=1; else PRIOR_COMPLETE=0; fi
+}
+
+nothing_changed() {
+    [ "$INSTALL_CHANGES" -eq 0 ] && [ "$PRIOR_COMPLETE" -eq 1 ]
 }
